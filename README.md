@@ -268,6 +268,10 @@ Long books stay responsive because the typing view only ever holds a 60-block wi
 
 Pull requests are welcome. [CONTRIBUTING.md](CONTRIBUTING.md) covers setup, the checks a PR must pass, and what makes a change easy to review. Report security issues privately — see [SECURITY.md](SECURITY.md).
 
+## Support
+
+Typewright is free and open source. If it helps you, you can [buy me a coffee](https://buymeacoffee.com/bencoden) or [sponsor me on GitHub](https://github.com/sponsors/BenCoden).
+
 ## License
 
 Typewright is licensed under the [Apache License 2.0](LICENSE). Contributions are accepted under the same license.
