@@ -264,6 +264,10 @@ Long books stay responsive because the typing view only ever holds a 60-block wi
 | `GET` | `/api/stats` | Aggregates, daily series, worst keys, per-book rollup |
 | `GET`/`PATCH` | `/api/settings` | Preferences |
 
+## Roadmap
+
+See [ROADMAP.md](ROADMAP.md) for what is planned before version 1.0.
+
 ## Contributing
 
 Pull requests are welcome. [CONTRIBUTING.md](CONTRIBUTING.md) covers setup, the checks a PR must pass, and what makes a change easy to review. Report security issues privately — see [SECURITY.md](SECURITY.md).
