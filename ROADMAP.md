@@ -1,0 +1,20 @@
+# Roadmap
+
+The tasks below are in the [1.0: Full release](https://github.com/BenCoden/typewright/milestones) milestone, with one issue each. The target is May 31, 2027. The order can change. To suggest something, [open an issue](https://github.com/BenCoden/typewright/issues/new).
+
+## Next
+
+### 1.0: Full release
+
+Tested, safe to update, and easy to install.
+
+- Check every pull request automatically ([#1](https://github.com/BenCoden/typewright/issues/1))
+- Add tests for typing, scoring and file import ([#2](https://github.com/BenCoden/typewright/issues/2))
+- Update packages with known security problems ([#3](https://github.com/BenCoden/typewright/issues/3))
+- Move to Node 24 ([#4](https://github.com/BenCoden/typewright/issues/4))
+- Load fonts from the app instead of Google ([#5](https://github.com/BenCoden/typewright/issues/5))
+- Only allow access from your own computer by default ([#6](https://github.com/BenCoden/typewright/issues/6))
+- Publish a ready-made Docker image and a changelog ([#7](https://github.com/BenCoden/typewright/issues/7))
+- Keep books and progress safe when updating ([#8](https://github.com/BenCoden/typewright/issues/8))
+- Check the main pages with a keyboard and a screen reader ([#9](https://github.com/BenCoden/typewright/issues/9))
+- Add screenshots to the README ([#10](https://github.com/BenCoden/typewright/issues/10))
