@@ -6,6 +6,17 @@ A local-first typing trainer for the books you already own. It reads EPUB, PDF, 
 - **Code listings** are typed verbatim — indentation, braces, and newlines included
 - **Figures** are extracted from the file, stored locally, and shown inline as you type past them
 
+![Typing a C# listing from a book. Finished paragraphs show speed and accuracy. In the listing, a wrong key is marked in red with the typed letter above it, and the rest of the code is still gray.](docs/typing.png)
+
+<details>
+<summary>More screenshots: library and progress</summary>
+
+![The library with three books. Each card shows how much of the book is typed.](docs/library.png)
+
+![The progress page: average speed, best session, accuracy and time typed, a chart of the last 14 active days, the characters missed most, and a table by book.](docs/stats.png)
+
+</details>
+
 Everything you import and type is stored locally. There is no account, no sync, and no telemetry. The only outbound requests are ones you start: importing a URL fetches that page, its figures, and any video poster frames.
 
 ## Quick start
