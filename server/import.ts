@@ -1068,10 +1068,11 @@ function inlineMarkdown(s: string): string {
     .replace(/^#{1,6}\s+/gm, '');
 
   // Twice, for emphasis inside emphasis. Underscores inside a word are part of it.
+  // A search stops where the next emphasis starts, so a long paragraph stays fast.
   for (let pass = 0; pass < 2; pass += 1) {
     text = text
       .replace(/(\*{1,3})(?=[^\s*])([^*]*[^\s*])\1/g, '$2')
-      .replace(/(?<![\p{L}\p{N}_])(_{1,3})(?=[^\s_])([^_]*(?:_+[\p{L}\p{N}][^_]*)*)(?<=[^\s_])\1(?![\p{L}\p{N}_])/gu, '$2');
+      .replace(/(?<![\p{L}\p{N}_])(_{1,3})(?=[^\s_])([^_]*(?:(?<=[\p{L}\p{N}])_+[\p{L}\p{N}][^_]*)*)(?<=[^\s_])\1(?![\p{L}\p{N}_])/gu, '$2');
   }
 
   return text.replace(/\u0000(\d+)\u0000/g, (_m, i: string) => spans[Number(i)] ?? '');
