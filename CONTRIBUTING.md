@@ -19,14 +19,15 @@ Docker works too: `docker compose up -d --build`.
 
 ## Before you open a pull request
 
-Both of these must pass:
+These must pass:
 
 ```bash
 npm run check      # TypeScript, no errors
+npm test           # typing, scoring, import and the API
 npm run build      # production client and server bundle
 ```
 
-GitHub runs both on every pull request, and also builds and starts the Docker image.
+GitHub runs them on every pull request, and also builds and starts the Docker image.
 
 Then try your change in the running app. If it affects layout, check it at a phone width (375px) as well as desktop — the reader is used on both.
 
@@ -46,6 +47,7 @@ Then try your change in the running app. If it affects layout, check it at a pho
 | API routes and validation | `server/routes.ts` |
 | Database schema and queries | `shared/schema.ts`, `server/storage.ts` |
 | Typing engine and scoring (pure functions) | `client/src/lib/typing.ts` |
+| Tests, with small sample files | `test/` |
 | Reader rendering | `client/src/components/reader.tsx` |
 | Typing page, keyboard, per-block results | `client/src/pages/typing.tsx` |
 
