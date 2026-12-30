@@ -25,6 +25,7 @@ Nothing has been released yet. These are the changes since the code became publi
 
 ### Fixed
 
+- Importing a web address can no longer reach pages on your own computer or network, including through redirects and pages that need JavaScript.
 - Contents, links, shortcuts and the pause screen work without a mouse. While paused or reading, Tab moves between buttons.
 - Importing Markdown no longer loses text.
 - Typing a character again after a mistake no longer counts it twice.

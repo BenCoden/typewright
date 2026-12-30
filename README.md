@@ -122,7 +122,7 @@ Microsoft Learn is worth calling out: the page you see in a browser is a JavaScr
 
 ### Import safety
 
-URL import runs on the server, so every fetch is treated as untrusted. The host is resolved before the request goes out and rejected if it points at loopback, a private or link-local range (including cloud metadata addresses), or carrier-grade NAT. Redirects are followed one hop at a time and each hop is re-checked. Embedded media is kept only when its source is `http` or `https`.
+URL import runs on the server, so every fetch is treated as untrusted. The host is resolved before the request goes out and rejected if it points at loopback, a private or link-local range (including cloud metadata addresses), or carrier-grade NAT. Redirects are followed one hop at a time and each hop is re-checked. The optional browser for pages that need JavaScript follows the same rule, for the page and for everything it loads. Embedded media is kept only when its source is `http` or `https`.
 
 ### Media and links
 
