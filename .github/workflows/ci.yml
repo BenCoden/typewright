@@ -54,5 +54,12 @@ jobs:
           TYPEWRIGHT_HOST=0.0.0.0 TYPEWRIGHT_PASSWORD=test docker compose up -d --wait --wait-timeout 90 app
           test "$(curl --silent --output /dev/null --write-out '%{http_code}' http://$address:5000/api/books)" = 401
           curl --fail --silent --show-error --user :test http://$address:5000/api/books
+      - name: The optional browser starts, and renders a page through its proxy
+        run: |
+          docker compose --profile render up -d --build --wait --wait-timeout 90 renderer
+          docker compose exec -T renderer node -e "
+            fetch('http://localhost:5001/render', { method: 'POST', body: JSON.stringify({ url: 'https://example.com/' }) })
+              .then((response) => response.text())
+              .then((text) => { console.log(text.slice(0, 300)); process.exit(text.includes('Example Domain') ? 0 : 1); })"
       - if: failure()
-        run: docker compose logs app
+        run: docker compose --profile render logs

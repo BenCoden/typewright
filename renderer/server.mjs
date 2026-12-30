@@ -11,15 +11,22 @@
  */
 import { createServer } from 'node:http';
 import { chromium } from 'playwright';
+import { startPublicProxy } from './public-proxy.mjs';
 
 const PORT = Number(process.env.PORT || 5001);
 const NAV_TIMEOUT_MS = 45_000;
 
 let browser;
+const proxy = await startPublicProxy();
 
 async function getBrowser() {
   if (!browser || !browser.isConnected()) {
-    browser = await chromium.launch({ args: ['--no-sandbox', '--disable-dev-shm-usage'] });
+    browser = await chromium.launch({
+      // Without the bypass rule, Chromium goes around the proxy for this computer's own addresses.
+      proxy: { server: `http://127.0.0.1:${proxy.address().port}`, bypass: '<-loopback>' },
+      // WebRTC doesn't use the proxy otherwise.
+      args: ['--no-sandbox', '--disable-dev-shm-usage', '--force-webrtc-ip-handling-policy=disable_non_proxied_udp'],
+    });
   }
   return browser;
 }

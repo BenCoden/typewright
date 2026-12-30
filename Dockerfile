@@ -20,6 +20,7 @@ COPY tsconfig.json vite.config.ts tailwind.config.ts postcss.config.js component
 COPY script ./script
 COPY shared ./shared
 COPY server ./server
+COPY renderer/public-address.mjs renderer/public-address.d.mts ./renderer/
 COPY client ./client
 
 RUN npm run build && npm prune --omit=dev

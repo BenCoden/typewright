@@ -7,7 +7,7 @@ ENV NODE_ENV=production PORT=5001
 # The base image already carries Chromium and its system libraries.
 RUN npm install --no-audit --no-fund --omit=dev playwright@1.49.0
 
-COPY server.mjs ./
+COPY *.mjs ./
 
 EXPOSE 5001
 HEALTHCHECK --interval=30s --timeout=5s --start-period=20s \
