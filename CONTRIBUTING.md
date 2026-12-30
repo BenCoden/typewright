@@ -4,7 +4,7 @@ Thanks for taking a look. Bug fixes, new site adapters, importer improvements, a
 
 ## Getting set up
 
-You need Node.js 20.19 or newer (Vite 7 requires it).
+You need Node.js 24 or newer.
 
 ```bash
 git clone https://github.com/BenCoden/typewright.git

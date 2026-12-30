@@ -28,6 +28,8 @@ App mode (`chrome.exe --app=...`) matters more than it sounds: it removes the ta
 
 ### Without Docker
 
+This needs [Node.js](https://nodejs.org) 24 or newer.
+
 ```bash
 npm install
 npm run dev     # http://localhost:5000, Express + Vite on one port
