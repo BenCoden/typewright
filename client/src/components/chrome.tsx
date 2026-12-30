@@ -112,6 +112,7 @@ const NAV = [
 
 export function AppShell({ children }: { children: React.ReactNode }) {
   const [location] = useLocation();
+  usePageTitle(NAV.find(({ href }) => href === location)?.label);
 
   return (
     <div className="min-h-screen bg-background">
@@ -128,13 +129,14 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             </span>
           </Link>
 
-          <nav className="flex items-center gap-1">
+          <nav aria-label="Main" className="flex items-center gap-1">
             {NAV.map(({ href, label, icon: Icon }) => {
               const active = href === '/' ? location === '/' : location.startsWith(href);
               return (
                 <Link
                   key={href}
                   href={href}
+                  aria-current={active ? 'page' : undefined}
                   className={cn(
                     'flex items-center gap-2 rounded-md px-2 py-1.5 text-sm hover-elevate active-elevate-2 sm:px-3',
                     active ? 'bg-secondary text-foreground' : 'text-muted-foreground'
@@ -142,7 +144,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                   data-testid={`link-nav-${label.toLowerCase()}`}
                 >
                   <Icon className="h-4 w-4 shrink-0" />
-                  <span className="hidden md:inline">{label}</span>
+                  <span className="sr-only md:not-sr-only">{label}</span>
                 </Link>
               );
             })}
@@ -161,6 +163,13 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       <main className="mx-auto max-w-6xl px-4 py-8 sm:px-6">{children}</main>
     </div>
   );
+}
+
+/** Names the page in the browser tab, which a screen reader reads out first. */
+export function usePageTitle(title: string | undefined) {
+  useEffect(() => {
+    document.title = title ? `${title} — Typewright` : 'Typewright';
+  }, [title]);
 }
 
 /* ------------------------------------------------------------------ *

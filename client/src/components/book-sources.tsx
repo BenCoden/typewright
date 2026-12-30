@@ -163,6 +163,7 @@ function AddSourceForm({ onDone }: { onDone: () => void }) {
         onChange={(event) => setLabel(event.target.value)}
         onBlur={handleLabelBlur}
         placeholder="Name"
+        aria-label="Name"
         required
         className="rounded-md border border-input bg-background px-3 py-1.5 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
         data-testid="input-source-label"
@@ -171,6 +172,7 @@ function AddSourceForm({ onDone }: { onDone: () => void }) {
         value={url}
         onChange={(event) => setUrl(event.target.value)}
         placeholder="https://…"
+        aria-label="Address"
         type="url"
         required
         className="rounded-md border border-input bg-background px-3 py-1.5 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
@@ -189,6 +191,7 @@ function AddSourceForm({ onDone }: { onDone: () => void }) {
         value={note}
         onChange={(event) => setNote(event.target.value)}
         placeholder="Note (optional) — what makes this one worth pinning"
+        aria-label="Note"
         maxLength={400}
         className="sm:col-span-3 rounded-md border border-input bg-background px-3 py-1.5 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
         data-testid="input-source-note"

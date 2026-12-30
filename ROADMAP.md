@@ -16,5 +16,5 @@ Tested, safe to update, and easy to install.
 - Done: only allow access from your own computer by default ([#6](https://github.com/BenCoden/typewright/issues/6))
 - Prepared, starts with the first release: publish a ready-made Docker image and a changelog ([#7](https://github.com/BenCoden/typewright/issues/7))
 - Done: keep books and progress safe when updating ([#8](https://github.com/BenCoden/typewright/issues/8))
-- Check the main pages with a keyboard and a screen reader ([#9](https://github.com/BenCoden/typewright/issues/9))
+- Keyboard done, screen reader still open: check the main pages with a keyboard and a screen reader ([#9](https://github.com/BenCoden/typewright/issues/9))
 - Add screenshots to the README ([#10](https://github.com/BenCoden/typewright/issues/10))

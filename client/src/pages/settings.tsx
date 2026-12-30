@@ -324,7 +324,7 @@ function Toggle({
 }) {
   return (
     <Row label={label} hint={hint}>
-      <Switch checked={checked} onCheckedChange={onChange} data-testid={testId} />
+      <Switch checked={checked} onCheckedChange={onChange} aria-label={label} data-testid={testId} />
     </Row>
   );
 }
@@ -346,14 +346,20 @@ function Choice<T extends string>({
 }) {
   return (
     <Row label={label} hint={hint}>
-      <div className="flex overflow-hidden rounded-md border border-border" data-testid={testId}>
+      <div
+        role="group"
+        aria-label={label}
+        className="flex rounded-md border border-border"
+        data-testid={testId}
+      >
         {options.map((option) => (
           <button
             key={option.value}
             type="button"
+            aria-pressed={value === option.value}
             onClick={() => onChange(option.value)}
             className={cn(
-              'px-3 py-1.5 text-sm',
+              'px-3 py-1.5 text-sm first:rounded-l-md last:rounded-r-md focus-visible:z-10',
               value === option.value
                 ? 'bg-primary text-primary-foreground'
                 : 'text-muted-foreground hover-elevate active-elevate-2'
@@ -393,6 +399,8 @@ function Range({
     <Row label={label} hint={hint}>
       <div className="flex w-48 items-center gap-3">
         <Slider
+          aria-label={label}
+          aria-valuetext={`${value} ${suffix}`}
           value={[value]}
           min={min}
           max={max}
