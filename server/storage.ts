@@ -1,8 +1,8 @@
-import Database from 'better-sqlite3';
 import { drizzle } from 'drizzle-orm/better-sqlite3';
 import { and, desc, eq, gte, sql } from 'drizzle-orm';
 import fs from 'node:fs';
 import path from 'node:path';
+import { finishUpdate, openDatabase } from './database';
 import { assets, blocks, bookSources, books, collections, sessions, settings } from '@shared/schema';
 import type {
   Asset,
@@ -32,9 +32,17 @@ const DB_PATH = process.env.TYPEWRIGHT_DB || path.join(DATA_DIR, 'typewright.db'
 fs.mkdirSync(path.dirname(DB_PATH), { recursive: true });
 fs.mkdirSync(ASSETS_DIR, { recursive: true });
 
-const sqlite = new Database(DB_PATH);
-sqlite.pragma('journal_mode = WAL');
-sqlite.pragma('foreign_keys = ON');
+/** The reason fits in one line, so show that instead of a stack trace. */
+function openOrExit() {
+  try {
+    return openDatabase(DB_PATH);
+  } catch (error) {
+    console.error(`Typewright did not start: ${error instanceof Error ? error.message : error}`);
+    process.exit(1);
+  }
+}
+
+const sqlite = openOrExit();
 
 export const db = drizzle(sqlite);
 
@@ -165,13 +173,13 @@ sqlite.exec(`
  * without a destructive rebuild. SQLite has no `ADD COLUMN IF NOT EXISTS`,
  * so each is guarded by checking pragma table_info first.
  */
-function ensureColumn(table: string, column: string, ddl: string) {
+function ensureColumn(table: string, column: string, ddl: string): boolean {
   const existing = sqlite
     .prepare(`PRAGMA table_info(${table})`)
     .all() as { name: string }[];
-  if (!existing.some((c) => c.name === column)) {
-    sqlite.exec(`ALTER TABLE ${table} ADD COLUMN ${ddl}`);
-  }
+  if (existing.some((c) => c.name === column)) return false;
+  sqlite.exec(`ALTER TABLE ${table} ADD COLUMN ${ddl}`);
+  return true;
 }
 
 ensureColumn('books', 'collection_id', 'collection_id INTEGER');
@@ -187,19 +195,16 @@ ensureColumn('blocks', 'src', 'src TEXT');
 sqlite.exec('CREATE INDEX IF NOT EXISTS books_collection_idx ON books (collection_id)');
 sqlite.exec('CREATE UNIQUE INDEX IF NOT EXISTS books_source_url_idx ON books (source_url) WHERE source_url IS NOT NULL');
 
-ensureColumn('settings', 'mistake_mode', "mistake_mode TEXT NOT NULL DEFAULT 'block'");
+// The old on/off setting picks the starting value of the one that replaced it, once.
+if (ensureColumn('settings', 'mistake_mode', "mistake_mode TEXT NOT NULL DEFAULT 'block'")) {
+  sqlite.exec("UPDATE settings SET mistake_mode = 'mark' WHERE strict_mode = 0");
+}
 ensureColumn('settings', 'advance_mode', "advance_mode TEXT NOT NULL DEFAULT 'auto'");
 ensureColumn('settings', 'ignore_case_prose', 'ignore_case_prose INTEGER NOT NULL DEFAULT 0');
 ensureColumn('settings', 'show_newlines', 'show_newlines INTEGER NOT NULL DEFAULT 1');
 ensureColumn('settings', 'caret_style', "caret_style TEXT NOT NULL DEFAULT 'line'");
 ensureColumn('settings', 'caret_blink', 'caret_blink INTEGER NOT NULL DEFAULT 1');
 
-// The old boolean is the seed for the three-way replacement, once.
-sqlite.exec(`
-  UPDATE settings
-  SET mistake_mode = CASE WHEN strict_mode = 1 THEN 'block' ELSE 'mark' END
-  WHERE mistake_mode IS NULL OR mistake_mode = '';
-`);
 ensureColumn('settings', 'keep_in_position', 'keep_in_position INTEGER NOT NULL DEFAULT 0');
 ensureColumn(
   'settings',
@@ -220,6 +225,8 @@ ensureColumn(
   'reading_line_height',
   "reading_line_height TEXT NOT NULL DEFAULT 'm'"
 );
+
+finishUpdate(sqlite);
 
 /* ------------------------------------------------------------------ *
  * Types

@@ -233,9 +233,30 @@ data/
   typewright.db        SQLite: books, blocks, sessions, per-block progress, settings
   typewright.db-wal    write-ahead log
   assets/<bookId>/     figures extracted from that book
+  backups/             copies of the database, made before an update changes it
 ```
 
 Back up `./data` and you have backed up everything. Delete it and the app starts empty. Sessions shorter than a second or five keystrokes are discarded rather than polluting your averages.
+
+### Updating
+
+```bash
+git pull
+docker compose up -d --build
+```
+
+Without Docker, stop the app and run `git pull`, `npm ci`, `npm run build` and `npm start`.
+
+Your library stays in `data/`. When a new version changes the database, it first saves a copy in `data/backups/`. If the copy can't be made, the app stops and changes nothing. An older version of Typewright won't open a database that a newer one has changed.
+
+### Restoring a backup
+
+1. Stop the app: `docker compose down`, or Ctrl+C without Docker.
+2. Move `typewright.db`, `typewright.db-wal` and `typewright.db-shm` out of `data/`. The last two may not be there. Don't leave them next to a restored database: they belong to the old one and can damage it.
+3. Copy the backup you want from `data/backups/` to `data/typewright.db`.
+4. Start the version you used before the update. A newer one updates the restored database again.
+
+The copies hold the text of your books, your progress and your settings, but not the figures, which updates don't touch. To be safe against a lost disk, copy the whole `data/` folder while the app is stopped. Old copies are never deleted for you.
 
 ## How it is put together
 
