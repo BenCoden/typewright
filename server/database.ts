@@ -8,6 +8,17 @@ import path from 'node:path';
  */
 export const SCHEMA_VERSION = 1;
 
+/** The backup made by this start, until the update it was made for is saved. */
+let unusedBackup: string | null = null;
+
+/**
+ * A failed update is undone, so its backup is only a second copy of the same library.
+ * Docker keeps restarting an app that stops, and would fill the disk with them.
+ */
+function removeUnusedBackup(): void {
+  if (unusedBackup) fs.rmSync(unusedBackup, { force: true });
+}
+
 /**
  * Opens the database and starts the transaction that brings its tables up to date.
  * Everything up to `finishUpdate` is saved together or not at all.
@@ -36,6 +47,7 @@ export function openDatabase(file: string): Database.Database {
 export function finishUpdate(sqlite: Database.Database): void {
   sqlite.pragma(`user_version = ${SCHEMA_VERSION}`);
   sqlite.exec('COMMIT');
+  unusedBackup = null;
 }
 
 /** If this fails, for example on a full disk, the app stops before it changes anything. */
@@ -47,7 +59,14 @@ function backUp(sqlite: Database.Database, file: string, version: number): void 
 
   // Unlike a file copy, this includes what is still in the write-ahead log.
   // The final name appears only once the backup is complete.
-  sqlite.prepare('VACUUM INTO ?').run(`${target}.part`);
-  fs.renameSync(`${target}.part`, target);
+  try {
+    sqlite.prepare('VACUUM INTO ?').run(`${target}.part`);
+    fs.renameSync(`${target}.part`, target);
+  } catch (error) {
+    fs.rmSync(`${target}.part`, { force: true });
+    throw error;
+  }
+  unusedBackup = target;
+  process.once('exit', removeUnusedBackup);
   console.log(`Backed up your library to ${target} before updating it.`);
 }
