@@ -4,7 +4,7 @@
 # native SQLite binding and bundles the app, then prunes dev dependencies. Both
 # stages share the same base image, so the compiled binding stays compatible.
 
-FROM node:20-bookworm-slim AS build
+FROM node:24-bookworm-slim AS build
 
 WORKDIR /app
 
@@ -25,7 +25,7 @@ COPY client ./client
 RUN npm run build && npm prune --omit=dev
 
 
-FROM node:20-bookworm-slim AS runtime
+FROM node:24-bookworm-slim AS runtime
 
 WORKDIR /app
 
