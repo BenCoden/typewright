@@ -112,7 +112,7 @@ function persistWebPage(page: WebPage): {
   page.author = page.collection.title === page.collection.site ? page.author : page.collection.title;
 
   /*
-   * Sites suffix every <title> with their own name — "Introduction | Wisej.NET".
+   * Sites suffix every <title> with their own name — "Introduction | React".
    * The doc set is already named beside the page, so the suffix is noise.
    */
   const suffixes = [page.collection.title, page.collection.site.replace(/^docs?\./i, '')];
