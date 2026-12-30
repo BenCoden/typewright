@@ -274,6 +274,8 @@ export function ImportPanel({ heading }: { heading?: React.ReactNode }) {
               type="file"
               multiple
               accept={ACCEPT}
+              tabIndex={-1}
+              aria-hidden
               className="sr-only"
               onChange={(e) => {
                 const files = [...(e.target.files ?? [])];
@@ -285,6 +287,7 @@ export function ImportPanel({ heading }: { heading?: React.ReactNode }) {
             <button
               type="button"
               onClick={() => setPasteOpen((o) => !o)}
+              aria-expanded={pasteOpen}
               className="mt-3 inline-flex items-center gap-1.5 text-xs text-muted-foreground underline-offset-4 hover:underline"
               data-testid="button-toggle-paste"
             >
@@ -302,6 +305,7 @@ export function ImportPanel({ heading }: { heading?: React.ReactNode }) {
             value={paste.title}
             onChange={(e) => setPaste((p) => ({ ...p, title: e.target.value }))}
             placeholder="Title"
+            aria-label="Title"
             className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
             data-testid="input-paste-title"
           />
@@ -309,6 +313,7 @@ export function ImportPanel({ heading }: { heading?: React.ReactNode }) {
             value={paste.text}
             onChange={(e) => setPaste((p) => ({ ...p, text: e.target.value }))}
             placeholder="Paste prose, or a snippet you want to drill"
+            aria-label="Text"
             rows={7}
             className="mt-3 w-full rounded-md border border-input bg-background px-3 py-2 font-mono text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
             data-testid="input-paste-text"

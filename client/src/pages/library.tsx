@@ -143,19 +143,19 @@ function CollectionCard({
       className="group relative flex flex-col overflow-hidden rounded-lg border border-card-border bg-card"
       data-testid={`card-collection-${collection.id}`}
     >
-      <Link href={`/type/${collection.resumeBookId}`} className="flex flex-1 flex-col">
+      <Link href={`/type/${collection.resumeBookId}`} className="flex flex-1 flex-col rounded-lg focus-visible:-outline-offset-2">
         <div className="flex gap-4 p-4">
           <div className="flex h-24 w-16 shrink-0 items-center justify-center rounded border border-border bg-muted">
             <Layers className="h-5 w-5 text-muted-foreground" />
           </div>
 
           <div className="min-w-0 flex-1">
-            <h3
+            <h2
               className="line-clamp-2 font-serif text-base font-semibold leading-snug text-foreground"
               data-testid={`text-collection-${collection.id}`}
             >
               {collection.title}
-            </h3>
+            </h2>
             <p className="mt-1 truncate text-xs text-muted-foreground">
               {collection.pageCount} of {collection.tocCount || collection.pageCount} pages
             </p>
@@ -253,7 +253,7 @@ function BookCard({
       className="group relative flex flex-col overflow-hidden rounded-lg border border-card-border bg-card"
       data-testid={`card-book-${book.id}`}
     >
-      <Link href={`/type/${book.id}`} className="flex flex-1 flex-col">
+      <Link href={`/type/${book.id}`} className="flex flex-1 flex-col rounded-lg focus-visible:-outline-offset-2">
         <div className="flex gap-4 p-4">
           {book.coverAssetId ? (
             <img
@@ -269,12 +269,12 @@ function BookCard({
           )}
 
           <div className="min-w-0 flex-1">
-            <h3
+            <h2
               className="line-clamp-2 font-serif text-base font-semibold leading-snug text-foreground"
               data-testid={`text-title-${book.id}`}
             >
               {book.title}
-            </h3>
+            </h2>
             <p className="mt-1 truncate text-xs text-muted-foreground">{book.author}</p>
 
             <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">

@@ -48,8 +48,8 @@
   --font-mono: 'JetBrains Mono Variable', ui-monospace, monospace;
   --radius: 0.5rem;
   /* Typing surface */
-  --type-pending: 40 8% 52%;
-  --type-done: 40 12% 44%;
+  --type-pending: 40 8% 41%;
+  --type-done: 40 12% 41%;
   --type-caret: 217 44% 34%;
   --code-surface: 42 30% 92%;
   --code-border: 42 24% 84%;
@@ -200,8 +200,8 @@
   );
 
   /* Typing surface */
-  --type-pending: 42 7% 46%;
-  --type-done: 42 9% 34%;
+  --type-pending: 42 7% 56%;
+  --type-done: 42 9% 56%;
   --type-caret: 213 52% 68%;
   --code-surface: 42 10% 13%;
   --code-border: 42 10% 20%;
@@ -524,7 +524,7 @@
 
   /* Blocks not yet reached, below the cursor. */
   .tw-block-ahead {
-    color: hsl(var(--type-pending) / 0.62);
+    color: hsl(var(--type-pending));
   }
 
   @media (prefers-reduced-motion: reduce) {

@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { Check, CornerDownLeft, ExternalLink, Loader2, Search, X } from 'lucide-react';
 import { apiRequest, queryClient } from '@/lib/queryClient';
+import { useFocusInside } from '@/hooks/use-focus-inside';
 import { cn } from '@/lib/utils';
 import type { PageContext, TocEntry } from '@shared/schema';
 
@@ -59,6 +60,7 @@ export function ContentsPanel({
   onClose,
   pendingUrl,
 }: PanelProps) {
+  const panel = useFocusInside<HTMLDivElement>(true);
   const [tab, setTab] = useState<'contents' | 'outline'>(
     context.toc.length ? 'contents' : 'outline'
   );
@@ -72,13 +74,20 @@ export function ContentsPanel({
   return (
     <>
       <div className="fixed inset-0 z-40" onClick={onClose} aria-hidden />
-      <div className="fixed left-1/2 top-16 z-50 w-[min(40rem,calc(100vw-2rem))] -translate-x-1/2">
+      <div
+        ref={panel}
+        role="dialog"
+        aria-modal="true"
+        aria-label="Contents"
+        tabIndex={-1}
+        className="outline-none fixed left-1/2 top-16 z-50 w-[min(40rem,calc(100vw-2rem))] -translate-x-1/2">
         <div className="overflow-hidden rounded-lg border border-border bg-card shadow-lg">
           <div className="flex items-center gap-1 border-b border-border px-2 py-2">
             {(['contents', 'outline'] as const).map((value) => (
               <button
                 key={value}
                 type="button"
+                aria-pressed={tab === value}
                 onClick={() => setTab(value)}
                 className={cn(
                   'rounded-md px-3 py-1.5 text-sm capitalize',
@@ -298,6 +307,9 @@ export function JumpPalette({
       data-testid="overlay-jump"
     >
       <div
+        role="dialog"
+        aria-modal="true"
+        aria-label="Jump to a page"
         className="w-full max-w-xl overflow-hidden rounded-xl border border-border bg-card shadow-lg"
         onClick={(event) => event.stopPropagation()}
       >
@@ -309,6 +321,7 @@ export function JumpPalette({
             onChange={(event) => setQuery(event.target.value)}
             onKeyDown={onKeyDown}
             placeholder={`Jump to a page in ${context.collection.title}`}
+            aria-label={`Jump to a page in ${context.collection.title}`}
             className="w-full bg-transparent py-3 text-sm outline-none placeholder:text-muted-foreground"
             data-testid="input-jump"
           />

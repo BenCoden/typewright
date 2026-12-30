@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { ArrowUpRight, BookOpen, Check, ExternalLink, Loader2, Link2, X } from 'lucide-react';
+import { useFocusInside } from '@/hooks/use-focus-inside';
 import { cn } from '@/lib/utils';
 import type { PageLink } from '@shared/schema';
 
@@ -58,6 +59,7 @@ export function LinksPanel({
     [links, filter]
   );
 
+  const panel = useFocusInside<HTMLElement>(false);
   const counts = useMemo(
     () => ({
       all: links.length,
@@ -81,7 +83,10 @@ export function LinksPanel({
 
   return (
     <aside
-      className="fixed right-0 top-14 bottom-0 z-40 flex w-[min(22rem,100vw)] flex-col border-l border-border bg-card"
+      ref={panel}
+      data-panel="links"
+      tabIndex={-1}
+      className="outline-none fixed right-0 top-14 bottom-0 z-40 flex w-[min(22rem,100vw)] flex-col border-l border-border bg-card"
       data-testid="panel-links"
       aria-label="Links on this page"
     >

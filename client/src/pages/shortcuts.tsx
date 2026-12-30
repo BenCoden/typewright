@@ -98,6 +98,7 @@ export default function ShortcutsPage() {
           value={query}
           onChange={(event) => setQuery(event.target.value)}
           placeholder="Search by what it does, or by key"
+          aria-label="Search shortcuts"
           className="w-full bg-transparent py-2.5 text-sm outline-none placeholder:text-muted-foreground"
           data-testid="input-shortcut-search"
         />

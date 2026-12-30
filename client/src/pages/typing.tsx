@@ -26,8 +26,9 @@ import {
 import { LinksPanel, usePageLinks } from '@/components/links-panel';
 import { playError } from '@/lib/sound';
 import { apiRequest, queryClient } from '@/lib/queryClient';
+import { useFocusInside } from '@/hooks/use-focus-inside';
 import { cn } from '@/lib/utils';
-import { useSettings } from '@/components/chrome';
+import { usePageTitle, useSettings } from '@/components/chrome';
 import { stringIsTypeable, type KeyboardLayout } from '@/lib/keyboard';
 import { ReaderBlock, type BlockMode } from '@/components/reader';
 import {
@@ -87,6 +88,7 @@ export default function TypingPage() {
     queryKey: ['/api/books', bookId],
     enabled: Number.isFinite(bookId),
   });
+  usePageTitle(book?.title);
 
   const [idx, setIdx] = useState<number | null>(null);
   /**
@@ -740,6 +742,25 @@ export default function TypingPage() {
         return;
       }
 
+      // An open panel can be used with the keyboard. The list of links stays open
+      // beside the text, so typing a character there goes back to the text.
+      const inLinks = target?.closest('[data-panel="links"]');
+      if (inLinks && !ctrl && event.key.length === 1 && event.key !== ' ') target?.blur();
+      else if (outlineOpen || inLinks) {
+        if (event.key === 'Escape') {
+          event.preventDefault();
+          if (outlineOpen) setOutlineOpen(false);
+          else setLinksOpen(false);
+        }
+        return;
+      }
+
+      // While paused or reading, Tab moves between buttons, and Enter and Space press them.
+      if (paused || readingMode) {
+        if (event.key === 'Tab') return;
+        if ((event.key === 'Enter' || event.key === ' ') && target?.closest('a, button')) return;
+      }
+
       /* ---- Reading mode: bare keys navigate ---- */
 
       if (readingMode) {
@@ -952,6 +973,7 @@ export default function TypingPage() {
     settings?.soundOnError,
     pageContext,
     jumpOpen,
+    outlineOpen,
     openUrl,
   ]);
 
@@ -1035,13 +1057,13 @@ export default function TypingPage() {
             data-testid="link-back-library"
           >
             <ArrowLeft className="h-4 w-4" />
-            <span className="hidden sm:inline">Library</span>
+            <span className="sr-only sm:not-sr-only">Library</span>
           </Link>
 
           <div className="min-w-0 flex-1">
-            <div className="truncate text-sm font-medium text-foreground" data-testid="text-book-title">
+            <h1 className="truncate text-sm font-medium text-foreground" data-testid="text-book-title">
               {book.title}
-            </div>
+            </h1>
             <div className="truncate text-xs text-muted-foreground">
               {pageContext ? (
                 <>
@@ -1235,7 +1257,10 @@ export default function TypingPage() {
           /* A file-based book has chapters but no page navigation. */
           <>
             <div className="fixed inset-0 z-40" onClick={() => setOutlineOpen(false)} aria-hidden />
-            <div className="fixed left-1/2 top-16 z-50 w-[min(36rem,calc(100vw-2rem))] -translate-x-1/2">
+            <FocusedPanel
+              label="Contents"
+              className="fixed left-1/2 top-16 z-50 w-[min(36rem,calc(100vw-2rem))] -translate-x-1/2"
+            >
               <div className="max-h-[60vh] overflow-y-auto rounded-lg border border-border bg-card p-2 shadow-lg">
                 {(outline ?? []).length === 0 && (
                   <div className="px-3 py-2 text-sm text-muted-foreground">
@@ -1260,7 +1285,7 @@ export default function TypingPage() {
                   </button>
                 ))}
               </div>
-            </div>
+            </FocusedPanel>
           </>
         ))}
 
@@ -1275,6 +1300,8 @@ export default function TypingPage() {
             setFetchFrom(Math.max(0, target - BEHIND));
             setIdx(target);
             savePosition(target);
+            // Back to the text, ready to type.
+            (document.activeElement as HTMLElement | null)?.blur();
           }}
           onOpenPage={openUrl}
           onClose={() => setLinksOpen(false)}
@@ -1292,7 +1319,7 @@ export default function TypingPage() {
       )}
 
       {/* ---- Reading surface ---- */}
-      <div
+      <main
         className={cn(
           'mx-auto max-w-3xl px-4 pt-10 transition-[padding] duration-200',
           linksOpen && 'lg:pr-[22rem]'
@@ -1358,12 +1385,12 @@ export default function TypingPage() {
             </div>
           ))
         )}
-      </div>
+      </main>
 
       {/* ---- Paused overlay ---- */}
       {paused && !readingMode && (pauseReason === 'manual' || pauseReason === 'blur') && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-background/70 backdrop-blur">
-          <div className="rounded-xl border border-border bg-card px-8 py-10 text-center shadow-lg">
+          <FocusedPanel label="Paused" className="rounded-xl border border-border bg-card px-8 py-10 text-center shadow-lg">
             <Keyboard className="mx-auto h-7 w-7 text-muted-foreground" />
             <h2 className="mt-4 font-serif text-lg text-foreground">Paused</h2>
             <p className="mt-2 text-sm text-muted-foreground">
@@ -1383,7 +1410,7 @@ export default function TypingPage() {
               <ArrowLeft className="h-4 w-4" />
               Back to library
             </button>
-          </div>
+          </FocusedPanel>
         </div>
       )}
 
@@ -1391,6 +1418,7 @@ export default function TypingPage() {
       {paused && !readingMode && pauseReason === 'idle' && (
         <div
           className="fixed bottom-16 left-1/2 z-40 -translate-x-1/2 rounded-full border border-border bg-card px-3 py-1 text-xs text-muted-foreground shadow-sm"
+          role="status"
           data-testid="chip-paused-idle"
         >
           Paused · press any key to resume
@@ -1401,7 +1429,9 @@ export default function TypingPage() {
 
       {/* ---- HUD ---- */}
       {!readingMode && (
-      <div className="fixed bottom-0 left-0 right-0 z-40 border-t border-border bg-background/90 backdrop-blur-sm">
+      <section
+        aria-label="This session"
+        className="fixed bottom-0 left-0 right-0 z-40 border-t border-border bg-background/90 backdrop-blur-sm">
         <div className="mx-auto flex max-w-4xl items-center gap-6 px-4 py-3">
           <span className="hidden text-[10px] font-medium uppercase tracking-wide text-muted-foreground sm:inline">
             This session
@@ -1452,8 +1482,33 @@ export default function TypingPage() {
             </Hint>
           </div>
         </div>
-      </div>
+      </section>
       )}
+    </div>
+  );
+}
+
+/** A panel over the page. The keyboard is inside it for as long as it is open. */
+function FocusedPanel({
+  label,
+  className,
+  children,
+}: {
+  label: string;
+  className: string;
+  children: React.ReactNode;
+}) {
+  const panel = useFocusInside<HTMLDivElement>(true);
+  return (
+    <div
+      ref={panel}
+      role="dialog"
+      aria-modal="true"
+      aria-label={label}
+      tabIndex={-1}
+      className={cn('outline-none', className)}
+    >
+      {children}
     </div>
   );
 }

@@ -1,3 +1,4 @@
+import { useFocusInside } from '@/hooks/use-focus-inside';
 import { Keyboard, X } from 'lucide-react';
 
 /**
@@ -91,6 +92,7 @@ function Group({ title, scope }: { title: string; scope: Shortcut['scope'] }) {
 
 /** In-session overlay, opened with Ctrl+/. */
 export function ShortcutsOverlay({ onClose }: { onClose: () => void }) {
+  const panel = useFocusInside<HTMLDivElement>(true);
   return (
     <div
       className="fixed inset-0 z-[60] flex items-center justify-center bg-background/70 p-4 backdrop-blur"
@@ -98,7 +100,12 @@ export function ShortcutsOverlay({ onClose }: { onClose: () => void }) {
       data-testid="overlay-shortcuts"
     >
       <div
-        className="max-h-[85vh] w-full max-w-lg overflow-y-auto rounded-xl border border-border bg-card p-6 shadow-lg"
+        ref={panel}
+        role="dialog"
+        aria-modal="true"
+        aria-label="Shortcuts"
+        tabIndex={-1}
+        className="outline-none max-h-[85vh] w-full max-w-lg overflow-y-auto rounded-xl border border-border bg-card p-6 shadow-lg"
         onClick={(event) => event.stopPropagation()}
       >
         <div className="mb-5 flex items-center gap-2">

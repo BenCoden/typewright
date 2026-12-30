@@ -21,9 +21,11 @@ Nothing has been released yet. These are the changes since the code became publi
 
 - The fonts are part of the app. Opening it no longer contacts Google.
 - Packages with known security problems are updated.
+- Text you haven't typed yet is darker, so it is easier to read.
 
 ### Fixed
 
+- Contents, links, shortcuts and the pause screen work without a mouse. While paused or reading, Tab moves between buttons.
 - Importing Markdown no longer loses text.
 - Typing a character again after a mistake no longer counts it twice.
 - Typewright starts without Docker on Windows and macOS.
