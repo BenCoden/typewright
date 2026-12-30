@@ -5,3 +5,6 @@ books/*
 !books/.gitkeep
 *.log
 .DS_Store
+
+# Local settings, such as the password for other devices
+.env

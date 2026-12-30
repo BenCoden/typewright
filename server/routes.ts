@@ -154,6 +154,11 @@ function sameUrl(a: string, b: string): boolean {
 }
 
 export async function registerRoutes(httpServer: Server, app: Express): Promise<Server> {
+  /** Says that the app runs, and nothing else, because it answers without a password. */
+  app.get('/api/health', (_req, res) => {
+    res.json({ ok: true });
+  });
+
   /* ---------------------------------------------------------------- *
    * Library
    * ---------------------------------------------------------------- */

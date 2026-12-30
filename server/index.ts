@@ -1,6 +1,7 @@
 import "dotenv/config";
 import express, { Response, NextFunction } from 'express';
 import type { Request } from 'express';
+import { guard, readAccess } from "./access";
 import { registerRoutes } from "./routes";
 import { serveStatic } from "./static";
 import { createServer } from "node:http";
@@ -8,11 +9,25 @@ import { createServer } from "node:http";
 const app = express();
 const httpServer = createServer(app);
 
+/** A wrong setting is explained in one line, instead of a stack trace. */
+function accessOrExit() {
+  try {
+    return readAccess(process.env);
+  } catch (error) {
+    console.error(error instanceof Error ? error.message : error);
+    process.exit(1);
+  }
+}
+
+const access = accessOrExit();
+
 declare module "http" {
   interface IncomingMessage {
     rawBody: unknown;
   }
 }
+
+app.use(guard(access));
 
 app.use(
   express.json({
@@ -88,15 +103,12 @@ app.use((req, res, next) => {
     await setupVite(httpServer, app);
   }
 
-  // ALWAYS serve the app on the port specified in the environment variable PORT
-  // Other ports are firewalled. Default to 5000 if not specified.
-  // this serves both the API and the client.
-  // It is the only port that is not firewalled.
+  // One port serves both the API and the client.
   const port = parseInt(process.env.PORT || "5000", 10);
   httpServer.listen(
     {
       port,
-      host: "0.0.0.0",
+      host: access.host,
     },
     () => {
       log(`serving on port ${port}`);

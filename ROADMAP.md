@@ -13,7 +13,7 @@ Tested, safe to update, and easy to install.
 - Done: update packages with known security problems ([#3](https://github.com/BenCoden/typewright/issues/3))
 - Done: move to Node 24 ([#4](https://github.com/BenCoden/typewright/issues/4))
 - Load fonts from the app instead of Google ([#5](https://github.com/BenCoden/typewright/issues/5))
-- Only allow access from your own computer by default ([#6](https://github.com/BenCoden/typewright/issues/6))
+- Done: only allow access from your own computer by default ([#6](https://github.com/BenCoden/typewright/issues/6))
 - Publish a ready-made Docker image and a changelog ([#7](https://github.com/BenCoden/typewright/issues/7))
 - Keep books and progress safe when updating ([#8](https://github.com/BenCoden/typewright/issues/8))
 - Check the main pages with a keyboard and a screen reader ([#9](https://github.com/BenCoden/typewright/issues/9))

@@ -35,6 +35,23 @@ npm install
 npm run dev     # http://localhost:5000, Express + Vite on one port
 ```
 
+### On your phone or another device
+
+Typewright only answers on the computer it runs on. It has no accounts, so **anyone who can open it can read your library, and change or delete it.**
+
+To allow other devices on your network, create a file named `.env` next to `docker-compose.yml`, and start Typewright again:
+
+```
+TYPEWRIGHT_HOST=0.0.0.0
+TYPEWRIGHT_PASSWORD=choose-a-password
+```
+
+Then open `http://<address of your computer>:5000` on the other device. The browser asks for a name and a password: leave the name empty. Your own computer is asked too.
+
+- Without a password, Typewright does not start this way.
+- The password and everything you read travel over your network without encryption. Only do this on a network you trust, and never open the port to the internet.
+- Remove both lines to close it again.
+
 ## Importing
 
 Drag files onto the **Import** page (or tap **Choose files** on a phone), or drop them in `./books` and click them in the **Watched folder** panel — that directory is mounted read-only into the container.
@@ -246,6 +263,7 @@ Long books stay responsive because the typing view only ever holds a 60-block wi
 
 | Method | Path | Purpose |
 | --- | --- | --- |
+| `GET` | `/api/health` | Whether the app is running |
 | `GET` | `/api/books` | Library |
 | `GET` | `/api/books/:id/blocks?from&count` | A window of blocks |
 | `GET` | `/api/books/:id/outline` | Chapter and section headings |
