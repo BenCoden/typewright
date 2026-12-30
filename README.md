@@ -26,6 +26,20 @@ On Windows there is a launcher that also opens a dedicated app window:
 
 App mode (`chrome.exe --app=...`) matters more than it sounds: it removes the tab strip and with it the browser shortcuts that would otherwise fire mid-sentence. `Ctrl+W` cannot be intercepted by a web page, so the launcher removes the tab it would close.
 
+### With the ready-made image
+
+This doesn't need the source code, but **it only works from the first release on, and there is no release yet.** Replace `VERSION` with one from the [releases page](https://github.com/BenCoden/typewright/releases), such as `v1.2.3`:
+
+```bash
+docker run -d --name typewright --restart unless-stopped -p 127.0.0.1:5000:5000 -v typewright-data:/data ghcr.io/bencoden/typewright:VERSION
+```
+
+Then open <http://localhost:5000>. Keep `127.0.0.1` in the command: without it, other devices can reach the app.
+
+- **Update:** run `docker rm -f typewright`, then the command above with the new version. Your library is in the `typewright-data` volume and stays.
+- **Back up:** run `docker stop typewright`, `docker cp typewright:/data typewright-backup` and `docker start typewright`.
+- [Pages that need JavaScript](#pages-that-need-javascript) need the source code and `docker compose`.
+
 ### Without Docker
 
 This needs [Node.js](https://nodejs.org) 24 or newer.

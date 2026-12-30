@@ -1,0 +1,62 @@
+name: Publish Docker image
+
+# Publishes only when a release is published on GitHub.
+# A pull request that changes the image is built and tested the same way, without publishing.
+on:
+  release:
+    types: [published]
+  pull_request:
+    paths: [Dockerfile, .github/workflows/publish.yml]
+
+permissions:
+  contents: read
+  packages: write
+
+env:
+  IMAGE: ghcr.io/bencoden/typewright
+  VERSION: ${{ github.event.release.tag_name || 'test' }}
+
+jobs:
+  image:
+    strategy:
+      matrix:
+        include:
+          - { arch: amd64, os: ubuntu-latest }
+          - { arch: arm64, os: ubuntu-24.04-arm }
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: The release and package.json have the same version
+        if: github.event_name == 'release'
+        run: test "$VERSION" = "v$(jq -r .version package.json)"
+      - run: docker build --label org.opencontainers.image.source=https://github.com/BenCoden/typewright --label org.opencontainers.image.licenses=Apache-2.0 -t "$IMAGE:$VERSION-${{ matrix.arch }}" .
+      - name: The commands in the README work, and an update keeps the library
+        run: |
+          start() {
+            docker run -d --name typewright --restart unless-stopped -p 127.0.0.1:5000:5000 -v typewright-data:/data "$IMAGE:$VERSION-${{ matrix.arch }}"
+            curl --fail --silent --show-error --retry 20 --retry-delay 1 --retry-all-errors http://localhost:5000/api/books || { docker logs typewright; exit 1; }
+          }
+          start
+          echo 'Water the plants early.' > plants.txt
+          curl --fail --silent --show-error -F files=@plants.txt http://localhost:5000/api/import
+          docker rm -f typewright
+          start | grep plants
+      - name: Publish
+        if: github.event_name == 'release'
+        run: |
+          echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u ${{ github.actor }} --password-stdin
+          docker push "$IMAGE:$VERSION-${{ matrix.arch }}"
+
+  # One name for both kinds of processor. "latest" skips pre-releases.
+  combine:
+    if: github.event_name == 'release'
+    needs: image
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      LATEST: ${{ !github.event.release.prerelease && '-t ghcr.io/bencoden/typewright:latest' || '' }}
+    steps:
+      - run: |
+          echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u ${{ github.actor }} --password-stdin
+          docker buildx imagetools create -t "$IMAGE:$VERSION" $LATEST "$IMAGE:$VERSION-amd64" "$IMAGE:$VERSION-arm64"
