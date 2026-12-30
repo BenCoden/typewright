@@ -7,6 +7,7 @@
 <!-- How you reproduced the problem and confirmed the fix. -->
 
 - [ ] `npm run check` passes
+- [ ] `npm test` passes
 - [ ] `npm run build` passes
 - [ ] Tried it in the running app
 - [ ] Checked at a phone width (375px), if it touches layout

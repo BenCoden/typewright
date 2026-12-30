@@ -1,0 +1,17 @@
+Title: The Garden
+Author: OwnerA
+
+*** START OF THE PROJECT GUTENBERG EBOOK THE GARDEN ***
+
+“Early,” he said. The gar-
+den was dry…
+
+    if (dry) {
+      water();
+    }
+
+The end.
+
+*** END OF THE PROJECT GUTENBERG EBOOK THE GARDEN ***
+
+License text that is not part of the book.
