@@ -10,7 +10,7 @@ Tested, safe to update, and easy to install.
 
 - Done: check every pull request automatically ([#1](https://github.com/BenCoden/typewright/issues/1))
 - Done: add tests for typing, scoring and file import ([#2](https://github.com/BenCoden/typewright/issues/2))
-- Update packages with known security problems ([#3](https://github.com/BenCoden/typewright/issues/3))
+- Done: update packages with known security problems ([#3](https://github.com/BenCoden/typewright/issues/3))
 - Done: move to Node 24 ([#4](https://github.com/BenCoden/typewright/issues/4))
 - Load fonts from the app instead of Google ([#5](https://github.com/BenCoden/typewright/issues/5))
 - Only allow access from your own computer by default ([#6](https://github.com/BenCoden/typewright/issues/6))
