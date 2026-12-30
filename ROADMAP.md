@@ -18,3 +18,13 @@ Tested, safe to update, and easy to install.
 - Done: keep books and progress safe when updating ([#8](https://github.com/BenCoden/typewright/issues/8))
 - Keyboard done, screen reader still open: check the main pages with a keyboard and a screen reader ([#9](https://github.com/BenCoden/typewright/issues/9))
 - Done: add screenshots to the README ([#10](https://github.com/BenCoden/typewright/issues/10))
+
+## Later
+
+Ideas for after 1.0. Not started.
+
+- First start with Docker on Linux may fail because of the data folder ([#24](https://github.com/BenCoden/typewright/issues/24))
+- Indentation and older sessions can skew speed and accuracy ([#25](https://github.com/BenCoden/typewright/issues/25))
+- Keep Markdown list items on their own lines ([#26](https://github.com/BenCoden/typewright/issues/26))
+- Small cleanups: unused packages, favicon and word count ([#27](https://github.com/BenCoden/typewright/issues/27))
+- Typing with a screen reader ([#28](https://github.com/BenCoden/typewright/issues/28))
