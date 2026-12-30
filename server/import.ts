@@ -329,6 +329,11 @@ export function preText(el: HTMLElement): string {
   );
 }
 
+/** The class of a <code> inside a <pre>, which the parser keeps as text. */
+function codeClass(pre: HTMLElement): string | undefined {
+  return pre.innerHTML.match(/^\s*<code\b[^>]*\bclass=["']([^"']+)["']/i)?.[1];
+}
+
 function decodeHtmlEntities(text: string): string {
   return text
     .replace(/&lt;/g, '<')
@@ -516,7 +521,7 @@ function walk(node: HtmlNode, ctx: WalkContext): void {
         kind: 'code',
         text: code,
         section: ctx.section,
-        lang: detectLang(code, el.getAttribute('class') ?? el.querySelector('code')?.getAttribute('class')),
+        lang: detectLang(code, el.getAttribute('class') ?? codeClass(el)),
       });
     }
     return;
@@ -971,23 +976,34 @@ function parsePlainText(buffer: Buffer, filename: string): ParsedBook {
 
   if (isMarkdown) {
     // Fenced code first, so the fences are never treated as prose.
-    const parts = text.split(/^(```|~~~)[ \t]*([\w+#-]*)[ \t]*$/m);
-    let i = 0;
-    while (i < parts.length) {
-      const prose = parts[i] ?? '';
-      pushMarkdownProse(prose, blocks, () => section, (s) => (section = s));
-      const fence = parts[i + 1];
-      if (!fence) break;
-      const lang = (parts[i + 2] || '').toLowerCase() || null;
-      const body = parts[i + 3] ?? '';
-      // Everything up to the closing fence is code; the rest re-enters prose.
-      const close = body.search(new RegExp(`^${fence}\\s*$`, 'm'));
-      const code = normalizeCode(close >= 0 ? body.slice(0, close) : body);
-      if (code) blocks.push({ kind: 'code', text: code, section, lang: lang ?? detectLang(code) });
-      const rest = close >= 0 ? body.slice(close).replace(/^.*\n?/, '') : '';
-      parts[i + 3] = rest;
-      i += 3;
+    const lines = text.split('\n');
+    let prose: string[] = [];
+    const flushProse = () => {
+      pushMarkdownProse(prose.join('\n'), blocks, () => section, (s) => (section = s));
+      prose = [];
+    };
+
+    for (let i = 0; i < lines.length; i += 1) {
+      // A line such as ```a``` is inline code, not a fence.
+      const fence = lines[i].match(/^\s*(`{3,}|~{3,})[ \t]*([\w+#-]*)[^`]*$/);
+      if (!fence) {
+        prose.push(lines[i]);
+        continue;
+      }
+      flushProse();
+
+      // The same character closes it, at least as many times. Without that, the rest of the file is code.
+      const closing = new RegExp(`^\\s*${fence[1][0]}{${fence[1].length},}\\s*$`);
+      const body: string[] = [];
+      i += 1;
+      while (i < lines.length && !closing.test(lines[i])) {
+        body.push(lines[i]);
+        i += 1;
+      }
+      const code = normalizeCode(body.join('\n'));
+      if (code) blocks.push({ kind: 'code', text: code, section, lang: fence[2].toLowerCase() || detectLang(code) });
     }
+    flushProse();
   } else {
     for (const paragraph of text.split(/\n{2,}/)) {
       const indented = /^(?: {4,}|\t)/.test(paragraph);
@@ -1019,7 +1035,10 @@ function pushMarkdownProse(
   getSection: () => string | null,
   setSection: (s: string) => void
 ): void {
-  for (const paragraph of chunk.split(/\n{2,}/)) {
+  // A heading ends at its line, also without an empty line around it.
+  const spaced = chunk.replace(/^ {0,3}(#{1,6}[ \t]+\S.*)$/gm, '\n\n$1\n\n');
+
+  for (const paragraph of spaced.split(/\n{2,}/)) {
     const heading = paragraph.match(/^(#{1,6})\s+(.+)$/m);
     if (heading && paragraph.trim().startsWith('#')) {
       const text = inlineMarkdown(heading[2]);
@@ -1034,14 +1053,29 @@ function pushMarkdownProse(
 }
 
 function inlineMarkdown(s: string): string {
-  return s
+  // Code goes first: `snake_case` and `a * b * c` look like emphasis.
+  const spans: string[] = [];
+  let text = s.replace(/(`+)([^`]+)\1/g, (_m, _ticks: string, code: string) => {
+    spans.push(code);
+    return `\u0000${spans.length - 1}\u0000`;
+  });
+
+  text = text
     .replace(/!\[[^\]]*\]\([^)]*\)/g, '')
     .replace(/\[([^\]]+)\]\([^)]*\)/g, '$1')
-    .replace(/`([^`]+)`/g, '$1')
-    .replace(/[*_]{1,3}([^*_]+)[*_]{1,3}/g, '$1')
     .replace(/^>\s?/gm, '')
     .replace(/^[-*+]\s+/gm, '')
     .replace(/^#{1,6}\s+/gm, '');
+
+  // Twice, for emphasis inside emphasis. Underscores inside a word are part of it.
+  // A search stops where the next emphasis starts, so a long paragraph stays fast.
+  for (let pass = 0; pass < 2; pass += 1) {
+    text = text
+      .replace(/(\*{1,3})(?=[^\s*])([^*]*[^\s*])\1/g, '$2')
+      .replace(/(?<![\p{L}\p{N}_])(_{1,3})(?=[^\s_])([^_]*(?:(?<=[\p{L}\p{N}])_+[\p{L}\p{N}][^_]*)*)(?<=[^\s_])\1(?![\p{L}\p{N}_])/gu, '$2');
+  }
+
+  return text.replace(/\u0000(\d+)\u0000/g, (_m, i: string) => spans[Number(i)] ?? '');
 }
 
 /* ------------------------------------------------------------------ *
