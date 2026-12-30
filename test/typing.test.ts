@@ -74,10 +74,21 @@ describe('typing', () => {
     assert.equal(metrics.errors, 1);
   });
 
-  it('keeps the error after Backspace', () => {
-    const { state, metrics } = type('cat', ['c', 'x', 'Backspace', 'a', 't']);
+  it('keeps the error after Backspace, and counts the character once', () => {
+    const { state, metrics, accuracy: score } = type('cat', ['c', 'x', 'Backspace', 'a', 't']);
     assert.deepEqual(state.status, ['correct', 'correct', 'correct']);
     assert.equal(metrics.errors, 1);
+    assert.equal(metrics.scoredChars, 3);
+    assert.equal(score, 66.7);
+
+    // Typing the easy part again does not make up for an error.
+    const again = type('cat', ['x', 'a', 'Backspace', 'a', 'Backspace', 'a', 't']);
+    assert.equal(again.metrics.scoredChars, 3);
+  });
+
+  it('counts indentation once when a line of code is typed again', () => {
+    const { metrics } = type('{\n    a\n}', ['{', 'Enter', 'Backspace', 'Enter', 'a', 'Enter', '}'], MARK, 'code');
+    assert.equal(metrics.scoredChars, 9);
   });
 
   it('ignores capitals only when asked to', () => {
