@@ -14,7 +14,11 @@ concurrency:
 
 jobs:
   build:
-    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
@@ -26,6 +30,15 @@ jobs:
       - run: npm run check
       - run: npm test
       - run: npm run build
+      - name: Start without Docker, built and from source
+        shell: bash
+        run: |
+          for command in start dev; do
+            npm run $command > app.log 2>&1 &
+            curl --fail --silent --show-error --retry 20 --retry-delay 1 --retry-all-errors http://localhost:5000/ | grep '<div id="root">' || { cat app.log; exit 1; }
+            curl --fail --silent --show-error http://localhost:5000/api/books
+            npx --yes kill-port@2 5000
+          done
 
   docker:
     runs-on: ubuntu-latest
