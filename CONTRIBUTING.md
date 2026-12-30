@@ -26,6 +26,8 @@ npm run check      # TypeScript, no errors
 npm run build      # production client and server bundle
 ```
 
+GitHub runs both on every pull request, and also builds and starts the Docker image.
+
 Then try your change in the running app. If it affects layout, check it at a phone width (375px) as well as desktop — the reader is used on both.
 
 ## Making a change easy to review

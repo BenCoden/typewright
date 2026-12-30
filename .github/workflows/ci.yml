@@ -1,0 +1,43 @@
+name: CI
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - run: npm ci
+      - run: npm run check
+      - run: npm run build
+
+  docker:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker compose build app
+      # A build can succeed and still not start, so wait for the health check too.
+      - name: Start the app and wait until it answers
+        run: |
+          mkdir -p data && chmod 777 data
+          docker compose up -d --wait --wait-timeout 90 app
+          curl --fail --silent --show-error http://localhost:5000/ | grep '<div id="root">'
+          curl --fail --silent --show-error http://localhost:5000/api/books
+      - if: failure()
+        run: docker compose logs app
