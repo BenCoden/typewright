@@ -49,6 +49,8 @@ describe('importing files', () => {
     const cases: Array<[string, string]> = [
       ['**bold**, *it*, ***both*** and __bold__, _it_.', 'bold, it, both and bold, it.'],
       ['**bold with *more* inside**', 'bold with more inside'],
+      ['__bold with _more_ inside__', 'bold with more inside'],
+      ['_open and _my_name_', '_open and my_name'],
       ['Set snake_case_name and _my_name_ here', 'Set snake_case_name and my_name here'],
       ['Then 2 * 3 * 4 is 24', 'Then 2 * 3 * 4 is 24'],
       ['Call `do_it_now` and `a*b*c`', 'Call do_it_now and a*b*c'],
@@ -60,6 +62,13 @@ describe('importing files', () => {
       const { lines } = await read(Buffer.from(markdown), 'book.md');
       assert.deepEqual(lines, [`prose: ${text}`]);
     }
+  });
+
+  it('stays fast on a long paragraph of marks that never close', async () => {
+    const start = performance.now();
+    const { lines } = await read(Buffer.from('__a '.repeat(25_000)), 'book.md');
+    assert.equal(lines.length, 1);
+    assert.ok(performance.now() - start < 2000);
   });
 
   it('reads the language of code in HTML', async () => {
