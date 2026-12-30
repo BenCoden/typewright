@@ -97,12 +97,34 @@ describe('updating a library', () => {
     assert.ok(before.equals(fs.readFileSync(file)));
   });
 
-  it('changes nothing when the update itself fails', () => {
+  it('leaves no half-made backup behind when the library is damaged', () => {
+    const { folder, database } = library(
+      `${firstDatabase} CREATE TABLE filler (text TEXT);
+       WITH RECURSIVE n(i) AS (SELECT 1 UNION ALL SELECT i + 1 FROM n WHERE i < 2000)
+       INSERT INTO filler SELECT printf('%0500d', i) FROM n;`,
+    );
+    database.close();
+    const file = path.join(folder, 'typewright.db');
+    const damaged = fs.readFileSync(file);
+    damaged.fill(0xff, damaged.length / 2, damaged.length / 2 + 8192);
+    fs.writeFileSync(file, damaged);
+    assert.equal(start(folder).status, 1);
+    assert.deepEqual(backups(folder), []);
+    assert.ok(damaged.equals(fs.readFileSync(file)));
+  });
+
+  it('changes nothing when the update itself fails, and leaves no backup behind however often it starts', () => {
     // Stops the update after most new columns are added.
     const { folder, database } = library(`${firstDatabase}
       CREATE TRIGGER stop BEFORE UPDATE ON settings BEGIN SELECT RAISE(ABORT, 'stop'); END;`);
     database.close();
-    assert.notEqual(start(folder).status, 0);
+    for (let time = 0; time < 2; time += 1) {
+      const { status, stdout, stderr } = start(folder);
+      assert.notEqual(status, 0);
+      assert.match(stdout, /Backed up your library/);
+      assert.match(stderr, /stop/);
+      assert.deepEqual(backups(folder), []);
+    }
     const file = path.join(folder, 'typewright.db');
     assert.equal(read(file, "SELECT 1 FROM pragma_table_info('books') WHERE name = 'source_url'"), undefined);
     assert.deepEqual(read(file, 'PRAGMA user_version'), { user_version: 0 });
