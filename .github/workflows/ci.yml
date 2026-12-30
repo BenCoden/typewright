@@ -53,5 +53,13 @@ jobs:
           docker compose up -d --wait --wait-timeout 90 app
           curl --fail --silent --show-error http://localhost:5000/ | grep '<div id="root">'
           curl --fail --silent --show-error http://localhost:5000/api/books
+      - name: Other devices are refused, and need a password when they are allowed
+        run: |
+          address=$(hostname -I | awk '{print $1}')
+          ! curl --silent --max-time 5 http://$address:5000/api/books
+          ! TYPEWRIGHT_HOST=0.0.0.0 docker compose up -d --wait --wait-timeout 30 app
+          TYPEWRIGHT_HOST=0.0.0.0 TYPEWRIGHT_PASSWORD=test docker compose up -d --wait --wait-timeout 90 app
+          test "$(curl --silent --output /dev/null --write-out '%{http_code}' http://$address:5000/api/books)" = 401
+          curl --fail --silent --show-error --user :test http://$address:5000/api/books
       - if: failure()
         run: docker compose logs app

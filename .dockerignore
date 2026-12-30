@@ -7,3 +7,4 @@ books
 *.log
 scripts-test-import.ts
 scripts-theme.py
+.env

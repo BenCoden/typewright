@@ -75,7 +75,7 @@ try {
     $ready = $false
     foreach ($attempt in 1..40) {
         try {
-            $response = Invoke-WebRequest -Uri "$url/api/settings" -TimeoutSec 2 -UseBasicParsing
+            $response = Invoke-WebRequest -Uri "$url/api/health" -TimeoutSec 2 -UseBasicParsing
             if ($response.StatusCode -eq 200) { $ready = $true; break }
         }
         catch {
