@@ -25,6 +25,50 @@ describe('importing files', () => {
     assert.equal(blocks[4].section, 'Code');
   });
 
+  it('reads Markdown after a code block, and text right below a heading', async () => {
+    const text = [
+      '# Title', 'Right below.', '## Next', '', 'Before.', '~~~~md', '```js', 'inside', '```', '~~~~',
+      'After the code.', '', '```{.python}', 'x = 1', '```', '', 'The end.', '```', 'never closed', '', '# comment',
+    ].join('\n');
+    const { lines, blocks } = await read(Buffer.from(text), 'book.md');
+    assert.deepEqual(lines, [
+      'heading: Title',
+      'prose: Right below.',
+      'heading: Next',
+      'prose: Before.',
+      'code: ```js\ninside\n```',
+      'prose: After the code.',
+      'code: x = 1',
+      'prose: The end.',
+      'code: never closed\n\n# comment',
+    ]);
+    assert.equal(blocks[4].lang, 'md');
+  });
+
+  it('removes Markdown marks, but not the same characters in names and sums', async () => {
+    const cases: Array<[string, string]> = [
+      ['**bold**, *it*, ***both*** and __bold__, _it_.', 'bold, it, both and bold, it.'],
+      ['**bold with *more* inside**', 'bold with more inside'],
+      ['Set snake_case_name and _my_name_ here', 'Set snake_case_name and my_name here'],
+      ['Then 2 * 3 * 4 is 24', 'Then 2 * 3 * 4 is 24'],
+      ['Call `do_it_now` and `a*b*c`', 'Call do_it_now and a*b*c'],
+      ['See [the *docs*](https://example.com/a_b_c) now', 'See the docs now'],
+      ['* one\n* two', 'one two'],
+      ['```not a fence``` here', 'not a fence here'],
+    ];
+    for (const [markdown, text] of cases) {
+      const { lines } = await read(Buffer.from(markdown), 'book.md');
+      assert.deepEqual(lines, [`prose: ${text}`]);
+    }
+  });
+
+  it('reads the language of code in HTML', async () => {
+    for (const html of ['<pre class="language-go"><code>x</code></pre>', '<pre><code class="hljs language-go">x</code></pre>']) {
+      const { blocks } = await read(Buffer.from(`${html}<p>Text</p>`.replace('>x<', '>x := 1<')), 'book.html');
+      assert.equal(blocks[0].lang, 'go');
+    }
+  });
+
   it('reads HTML', async () => {
     const { book, blocks, lines } = await read(sample('book.html'), 'book.html');
     assert.equal(book.title, 'Plants & Water');
