@@ -36,6 +36,11 @@ export interface BlockState {
    * a mistake still leaves the mark, because the reader did get it wrong.
    */
   fumbled: boolean[];
+  /**
+   * Whether each position has counted toward accuracy. Going back with
+   * Backspace and typing a character again must not count it a second time.
+   */
+  scored: boolean[];
   /** Index of the next character to type. */
   pos: number;
   /** True once every character has been resolved, mistakes and all. */
@@ -74,8 +79,8 @@ export interface KeyOutcome {
    */
   firstFumble: boolean;
   /**
-   * How many characters the cursor moved past. This is the accuracy
-   * denominator: a mistake in `mark`/`fix` mode resolves its character, while
+   * How many characters the cursor moved past for the first time. This is the
+   * accuracy denominator: a mistake in `mark`/`fix` mode resolves its character, while
    * in `block` mode the cursor holds and the character is resolved later by
    * the correct keystroke, so it is only ever counted once.
    */
@@ -99,6 +104,7 @@ export function createBlockState(expected: string, options: EngineOptions): Bloc
     status: Array<CharStatus>(expected.length).fill('pending'),
     typed: Array<string>(expected.length).fill(''),
     fumbled: Array<boolean>(expected.length).fill(false),
+    scored: Array<boolean>(expected.length).fill(false),
     pos: 0,
     done: expected.length === 0,
   };
@@ -106,6 +112,16 @@ export function createBlockState(expected: string, options: EngineOptions): Bloc
   // A listing may open on an indented line; fill that indentation in for free.
   if (options.autoIndent) consumeIndent(state);
   return state;
+}
+
+/** Marks the characters from `from` up to the cursor as scored, and returns how many are new. */
+function score(state: BlockState, from: number): number {
+  let added = 0;
+  for (let i = from; i < state.pos; i += 1) {
+    if (!state.scored[i]) added += 1;
+    state.scored[i] = true;
+  }
+  return added;
 }
 
 /** Marks a run of leading spaces at the cursor as filled-in whitespace. */
@@ -162,6 +178,7 @@ export function applyKey(previous: BlockState, key: string, options: EngineOptio
      * un-ring the bell. Restarting the whole block is the only reset.
      */
     fumbled: [...previous.fumbled],
+    scored: [...previous.scored],
     pos: previous.pos,
     done: previous.done,
   };
@@ -182,7 +199,8 @@ export function applyKey(previous: BlockState, key: string, options: EngineOptio
 
   if (state.pos >= state.expected.length) return NO_OP(state);
 
-  const expectedChar = state.expected[state.pos];
+  const start = state.pos;
+  const expectedChar = state.expected[start];
 
   if (key === 'Tab') {
     // Tab is only meaningful where indentation is expected.
@@ -197,7 +215,7 @@ export function applyKey(previous: BlockState, key: string, options: EngineOptio
       filled += 1;
     }
     const completed = finish(state);
-    return { state, counted: true, correct: true, correctChars: filled, missedKey: null, firstFumble: false, resolved: filled, completed };
+    return { state, counted: true, correct: true, correctChars: filled, missedKey: null, firstFumble: false, resolved: score(state, start), completed };
   }
 
   const typed = key === 'Enter' ? '\n' : key;
@@ -216,7 +234,7 @@ export function applyKey(previous: BlockState, key: string, options: EngineOptio
     if (typed === '\n' && options.autoIndent) correctChars += consumeIndent(state);
 
     const completed = finish(state);
-    return { state, counted: true, correct: true, correctChars, missedKey: null, firstFumble: false, resolved: correctChars, completed };
+    return { state, counted: true, correct: true, correctChars, missedKey: null, firstFumble: false, resolved: score(state, start), completed };
   }
 
   /* ---- A mistake ---- */
@@ -235,8 +253,11 @@ export function applyKey(previous: BlockState, key: string, options: EngineOptio
   state.status[state.pos] = options.mistakeMode === 'fix' ? 'correct' : 'wrong';
   state.typed[state.pos] = options.mistakeMode === 'fix' ? '' : key;
 
+  // In block mode the cursor holds, so the character is scored by the retry.
+  let resolved = 0;
   if (options.mistakeMode !== 'block') {
     state.pos += 1;
+    resolved = score(state, start);
     if (options.autoIndent && expectedChar === '\n') consumeIndent(state);
   }
 
@@ -249,8 +270,7 @@ export function applyKey(previous: BlockState, key: string, options: EngineOptio
     correctChars: 0,
     missedKey: expectedChar,
     firstFumble,
-    // In block mode the cursor holds, so the character is scored by the retry.
-    resolved: advanced ? 1 : 0,
+    resolved,
     completed,
   };
 }
